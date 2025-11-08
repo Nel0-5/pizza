@@ -1,0 +1,36 @@
+services:
+  # Backend API Service
+  - type: web
+    name: pizzeria-api
+    env: python
+    plan: free
+    docker:
+      dockerfile: ./backend/Dockerfile
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pizzeria_db
+          property: connectionString
+    healthCheckPath: /docs
+    numInstances: 1
+
+  # Frontend Service
+  - type: web
+    name: pizzeria-frontend
+    env: docker
+    plan: free
+    docker:
+      dockerfile: ./frontend/Dockerfile
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://pizzeria-api.onrender.com/$1
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+databases:
+  - name: pizzeria_db
+    plan: free
+    databaseName: pizzeria_db
+    user: pizza_user

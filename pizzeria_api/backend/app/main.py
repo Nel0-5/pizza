@@ -6,8 +6,19 @@ from typing import List
 from . import models
 from .database import get_db, engine
 from .initial_data import init_pizzas
+from fastapi.middleware.cors import CORSMiddleware
+
+
 
 app = FastAPI(title="Pizzeria API", version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://pizzeria-frontend.onrender.com"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Создаем таблицы и заполняем начальными данными при запуске
 @app.on_event("startup")
